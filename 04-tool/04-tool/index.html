@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор рабочих дней 2027</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 26rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.4rem; }
+  label { display: block; margin-top: 1rem; }
+  input, button { font: inherit; padding: .5rem; box-sizing: border-box; }
+  input { display: block; width: 100%; }
+  button { margin-top: 1rem; width: 100%; cursor: pointer; }
+  #result { margin-top: 1.5rem; font-size: 1.5rem; font-weight: 600; min-height: 1.5em; }
+  footer { margin-top: 2rem; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Калькулятор рабочих дней 2027</h1>
+<label for="start">Дата начала</label>
+<input id="start" type="date">
+<label for="end">Дата окончания</label>
+<input id="end" type="date">
+<button id="calc" type="button">Посчитать</button>
+<div id="result"></div>
+<footer>Вариант C07F</footer>
+
+<script>
+(function () {
+  var HOLIDAYS = [
+    '2027-01-01', '2027-03-08', '2027-03-10', '2027-03-21', '2027-05-09',
+    '2027-05-17', '2027-09-01', '2027-10-01', '2027-12-08'
+  ];
+  var MOVED_DAYS_OFF = ['2027-03-11', '2027-03-22', '2027-05-10', '2027-09-02', '2027-12-09'];
+  var COMPANY_DAYS_OFF = ['2027-07-06', '2027-08-12', '2027-10-22', '2027-12-24'];
+  var WORKING_SATURDAYS = ['2027-03-20', '2027-09-11', '2027-12-04'];
+  var DAYS_OFF = HOLIDAYS.concat(MOVED_DAYS_OFF, COMPANY_DAYS_OFF);
+
+  function toUTC(value) {
+    var p = value.split('-');
+    return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+
+  function isWorkingDay(time) {
+    var date = new Date(time);
+    var key = date.toISOString().slice(0, 10);
+    if (DAYS_OFF.indexOf(key) !== -1) return false;
+    if (WORKING_SATURDAYS.indexOf(key) !== -1) return true;
+    var weekday = date.getUTCDay();
+    return weekday !== 0 && weekday !== 6;
+  }
+
+  function calculate(start, end) {
+    // Пустое поле тоже не является датой 2027 года
+    var in2027 = /^2027-\d{2}-\d{2}$/;
+    if (!in2027.test(start) || !in2027.test(end)) return 'Даты должны быть в пределах 2027 года';
+    var from = toUTC(start);
+    var to = toUTC(end);
+    if (to < from) return 'Дата окончания раньше даты начала';
+    var count = 0;
+    for (var t = from; t <= to; t += 86400000) {
+      if (isWorkingDay(t)) count++;
+    }
+    return String(count);
+  }
+
+  document.getElementById('calc').addEventListener('click', function () {
+    document.getElementById('result').textContent = calculate(
+      document.getElementById('start').value,
+      document.getElementById('end').value
+    );
+  });
+})();
+</script>
+</body>
+</html>
