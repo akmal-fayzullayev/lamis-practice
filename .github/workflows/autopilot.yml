@@ -1,0 +1,30 @@
+name: Autopilot
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: autopilot-main
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Скачать ленту и сохранить сводку
+        run: |
+          report=$(python3 07-autopilot/report.py)
+          git add -- "$report"
+          if git diff --cached --quiet -- "$report"; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Обновить сводку $report" -- "$report"
+          git push origin HEAD:main
