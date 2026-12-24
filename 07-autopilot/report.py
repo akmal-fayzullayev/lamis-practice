@@ -2,7 +2,7 @@ import json
 from collections import Counter
 from datetime import date
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 FEED = "https://lamis.badboyidrisov.workers.dev/practice/feed/d00add52376a2f3d3b37257ee10b4986/today.json"
 
@@ -29,9 +29,17 @@ def totals(requests):
     return len(seen), completed, top.capitalize(), int(expenses)
 
 
+def fetch_feed():
+    request = Request(FEED, headers={
+        "User-Agent": "Lamis-Autopilot/1.0 (+https://github.com/akmal-fayzullayev/lamis-practice)",
+        "Accept": "application/json",
+    })
+    with urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
 def main():
-    with urlopen(FEED, timeout=30) as response:
-        feed = json.load(response)
+    feed = fetch_feed()
     day = date.fromisoformat(feed["date"]).isoformat()
     total, completed, category, expenses = totals(feed["requests"])
     path = Path("07-autopilot/reports") / f"{day}.md"
